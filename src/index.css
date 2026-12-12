@@ -3,6 +3,13 @@
 /* Dark mode is switched by the "dark" class on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Netlify's free plan adds a "Powered by Netlify" badge to the bottom right corner of
+ * the live site (the bottom 56px). On small screens it would cover the tab bar and the
+ * footer link, so "with-badge:" styles make room for it, only when it is on the page.
+ */
+@custom-variant with-badge (body:has(#nl-badge-frame) &);
+
 /* Brand colours and font from Design.md. */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;

@@ -42,7 +42,7 @@ export default function Layout() {
       {session && (
         <nav
           aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-20 flex gap-1 border-t border-zinc-900/10 bg-white p-2 lg:inset-y-0 lg:right-auto lg:w-60 lg:flex-col lg:border-t-0 lg:border-r lg:p-4 dark:border-white/10 dark:bg-zinc-900"
+          className="fixed inset-x-0 bottom-0 z-20 flex gap-1 border-t border-zinc-900/10 bg-white p-2 max-lg:with-badge:pb-16 lg:inset-y-0 lg:right-auto lg:w-60 lg:flex-col lg:border-t-0 lg:border-r lg:p-4 dark:border-white/10 dark:bg-zinc-900"
         >
           <span className="mb-6 hidden px-3 font-semibold lg:block">{APP_NAME}</span>
           {manager && (
@@ -65,7 +65,7 @@ export default function Layout() {
       )}
 
       {/* The bottom padding leaves room for the tab bar and the floating button. */}
-      <div className={`flex min-h-screen flex-col ${session ? 'pb-36 lg:pb-0 lg:pl-60' : ''}`}>
+      <div className={`flex min-h-screen flex-col ${session ? 'pb-36 max-lg:with-badge:pb-50 lg:pb-0 lg:pl-60' : 'max-lg:with-badge:pb-16'}`}>
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-zinc-900/5 bg-white px-4 py-3 sm:px-6 lg:px-8 dark:border-white/10 dark:bg-zinc-900">
           {/* On large screens the sidebar already shows the name. */}
           <span className={`whitespace-nowrap text-sm font-semibold sm:text-base ${session ? 'lg:invisible' : ''}`}>{APP_NAME}</span>
@@ -110,7 +110,7 @@ export default function Layout() {
         <Link
           to="/use-cases/new"
           aria-label="New use case"
-          className={`${btnPrimary} fixed bottom-20 left-1/2 z-20 -translate-x-1/2 gap-1 rounded-full! shadow-lg lg:hidden!`}
+          className={`${btnPrimary} fixed bottom-20 with-badge:bottom-34 left-1/2 z-20 -translate-x-1/2 gap-1 rounded-full! shadow-lg lg:hidden!`}
         >
           <PlusIcon />
           New
