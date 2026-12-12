@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { STATUSES } from '../lib/constants.js';
 import { dataErrorMessage } from '../lib/errors.js';
 import { supabase } from '../lib/supabase.js';
+import { alertBox, btnPrimary, card, chip, muted } from '../lib/ui.js';
 import { inputClass } from './AuthForm.jsx';
 import StatusBadge from './StatusBadge.jsx';
 
@@ -41,16 +42,20 @@ export default function ReviewCard({ useCase, onSaved }) {
   return (
     <article
       aria-label={useCase.title}
-      className="rounded border border-slate-200 bg-white p-4 text-sm"
+      className={`${card} p-5 text-sm`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="text-base font-semibold">{useCase.title}</h2>
         <StatusBadge status={useCase.status} />
       </div>
-      <p className="mt-1 text-slate-500">
-        {useCase.author?.full_name ?? 'Unknown author'} · {useCase.departments?.name} ·{' '}
-        {useCase.ai_tool} · {useCase.hours_saved_per_week} h/week ·{' '}
-        {new Date(useCase.created_at).toLocaleDateString()}
+      <p className={`mt-2 flex flex-wrap items-center gap-2 ${muted}`}>
+        <span>{useCase.author?.full_name ?? 'Unknown author'}</span>
+        <span className={chip}>{useCase.departments?.name}</span>
+        <span className={chip}>{useCase.ai_tool}</span>
+        <span className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+          {useCase.hours_saved_per_week} h/week
+        </span>
+        <span>{new Date(useCase.created_at).toLocaleDateString()}</span>
       </p>
       <p className="mt-2 whitespace-pre-wrap">{useCase.problem}</p>
 
@@ -77,13 +82,13 @@ export default function ReviewCard({ useCase, onSaved }) {
         <button
           type="submit"
           disabled={!changed || pending}
-          className="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
+          className={btnPrimary}
         >
           {pending ? 'Saving…' : 'Save'}
         </button>
       </form>
       {message && (
-        <p role="alert" className="mt-2 text-red-700">
+        <p role="alert" className={`mt-3 ${alertBox}`}>
           {message}
         </p>
       )}

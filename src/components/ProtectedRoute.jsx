@@ -12,7 +12,7 @@ export default function ProtectedRoute({ role }) {
 
   if (role) {
     if (profileError) {
-      return <p role="alert" className="text-red-700">Could not load your profile.</p>;
+      return <p role="alert" className="text-rose-700 dark:text-rose-300">Could not load your profile.</p>;
     }
     if (!profile) return <Loading />;
     if (profile.role !== role) return <Navigate to="/" replace />;
