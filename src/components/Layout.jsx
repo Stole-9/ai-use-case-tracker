@@ -18,17 +18,20 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-          <div className="flex items-center gap-6">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
             <span className="font-semibold">AI Use Case Tracker</span>
             {/* Convenience only: the database decides what a manager can see. */}
             {session && profile?.role === 'manager' && (
-              <nav className="flex gap-4 text-sm">
+              <nav className="flex gap-4 whitespace-nowrap text-sm">
                 <NavLink to="/" end className={linkClass}>
                   My use cases
                 </NavLink>
                 <NavLink to="/review" className={linkClass}>
                   Review
+                </NavLink>
+                <NavLink to="/dashboard" className={linkClass}>
+                  Dashboard
                 </NavLink>
               </nav>
             )}
