@@ -1,0 +1,212 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## Project overview
+
+**AI Use Case Tracker** is a web app built for the AI Academy course. Employees record the ways they use AI tools at work (the problem, the tool, the hours saved per week). Managers review every use case, set its status, add comments and see a dashboard of the impact.
+
+Everything runs on free tiers: **Vite + React + supabase-js + Tailwind**, the database and auth on **Supabase**, hosting on **Netlify**, with automatic deploys from GitHub `main`.
+
+## Golden rules
+
+1. **Security lives in the database, not the frontend.** Hiding a button is not security. Every permission rule must be enforced by RLS policies, triggers or database functions. The UI only mirrors those rules for usability.
+2. **Never use the `service_role` key** in frontend code, the repository, `.env.example` or Netlify. The frontend uses only the anon (publishable) key.
+3. **`main` must always be deployable.** Never commit directly to `main`. Each feature gets its own branch and is merged through a GitHub pull request.
+4. **Keep the required table and column names exactly as specified** (see Data model). You may add columns, but never rename or remove the required ones.
+5. **Every schema change is a migration file** in `supabase/migrations/`, so the database can be rebuilt from the code.
+6. **Before writing the status/comment protection (trigger or function), explain the options first** (trigger vs. `SECURITY DEFINER` RPC vs. column privileges) with their trade-offs, and wait for the user to pick one. This is a course requirement.
+7. Don't commit `.env`. Keep `.env.example` up to date with variable names only, no values.
+
+## Tech stack
+
+| Layer      | Choice                                                   |
+|------------|----------------------------------------------------------|
+| Build      | Vite                                                     |
+| UI         | React (function components + hooks), React Router        |
+| Styling    | Tailwind CSS                                             |
+| Backend    | Supabase (Postgres, Auth, RLS) via `@supabase/supabase-js` |
+| Tests      | Vitest + React Testing Library (in `./tests`)            |
+| Hosting    | Netlify (continuous deployment from GitHub `main`)       |
+
+Use plain JavaScript (JSX) unless the user asks for TypeScript. Keep dependencies minimal. Charts are optional: number cards and simple tables are enough.
+
+## Commands
+
+```bash
+npm install          # install dependencies
+npm run dev          # start dev server (http://localhost:5173)
+npm run build        # production build to dist/
+npm run preview      # preview the production build
+npm run test         # run Vitest
+npm run lint         # lint (if configured)
+```
+
+## Environment variables
+
+`.env` (git-ignored) and `.env.example` (committed, no values):
+
+```
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+```
+
+Set the same two variables in Netlify → Site settings → Environment variables. Nothing else is needed in the frontend.
+
+## Planned project structure
+
+```
+.
+├── public/
+│   └── _redirects               # "/*  /index.html  200": SPA routing on Netlify
+├── src/
+│   ├── lib/supabase.js          # single Supabase client (anon key from import.meta.env)
+│   ├── context/AuthContext.jsx  # session + profile (role, department)
+│   ├── components/              # Layout, Navbar, Footer (GitHub link), ProtectedRoute, StatusBadge, ...
+│   ├── pages/
+│   │   ├── Login.jsx / SignUp.jsx
+│   │   ├── MyUseCases.jsx       # employee: list own use cases
+│   │   ├── UseCaseForm.jsx      # employee: create / edit
+│   │   ├── ManagerReview.jsx    # manager: all use cases, filters, status, comment
+│   │   └── Dashboard.jsx        # manager: KPIs
+│   ├── App.jsx                  # routes
+│   └── main.jsx
+├── supabase/
+│   ├── migrations/              # schema, triggers, functions, RLS, numbered and ordered
+│   └── seed.sql                 # departments + ≥10 sample use cases across ≥3 departments
+├── tests/                       # Vitest tests
+├── _specs/                      # feature specs (created via /spec)
+├── _plans/                      # implementation plans
+├── .env.example
+└── CLAUDE.md
+```
+
+## Data model (Supabase)
+
+Required names. Do not rename.
+
+### `departments`
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid | PK, `default gen_random_uuid()` |
+| name | text | e.g. Sales, Marketing, Finance, HR, IT (unique, not null) |
+
+### `profiles`
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid | PK, references `auth.users(id)` on delete cascade |
+| full_name | text | entered at sign-up |
+| department_id | uuid | references `departments(id)` |
+| role | text | `'employee'` or `'manager'`, default `'employee'`, check constraint |
+| created_at | timestamptz | default `now()` |
+
+### `use_cases`
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid | PK, `default gen_random_uuid()` |
+| user_id | uuid | references `profiles(id)`, the author |
+| title | text | not null |
+| problem | text | not null |
+| ai_tool | text | check in (`ChatGPT`, `Claude`, `Copilot`, `Gemini`, `Other`) |
+| department_id | uuid | references `departments(id)` |
+| hours_saved_per_week | numeric | check `>= 0` |
+| status | text | check in (`Idea`, `Testing`, `In use`, `Rejected`), default `'Idea'` |
+| manager_comment | text | optional, manager only |
+| created_at | timestamptz | default `now()` |
+| updated_at | timestamptz | set by a trigger on every update |
+
+Status values are exactly `Idea`, `Testing`, `In use`, `Rejected` (note the space in `In use`). Use shared constants in the frontend (e.g. `src/lib/constants.js`) for statuses and AI tools.
+
+## Database & security requirements
+
+All of this goes into SQL migrations under `supabase/migrations/`:
+
+- **Profile creation trigger:** an `AFTER INSERT ON auth.users` trigger (`SECURITY DEFINER`) creates the `profiles` row from `raw_user_meta_data` (`full_name`, `department_id`). It **always sets `role = 'employee'`** and ignores any role sent from the client.
+- **`updated_at` trigger** on `use_cases`.
+- **RLS enabled on every table** (`departments`, `profiles`, `use_cases`).
+- **departments:** every authenticated user can `SELECT`. No client writes.
+- **profiles:** users can read their own profile. Managers can read all profiles (needed to show author names). Users can update their own `full_name`/`department_id` but **can never change `role`** (enforce with a trigger or column-level protection, not only with a policy).
+- **use_cases (employee):** `SELECT`, `INSERT`, `UPDATE` and `DELETE` only where `user_id = auth.uid()`. On insert, `user_id` must equal `auth.uid()`.
+- **use_cases (employee, column protection):** employees **cannot set or change `status` or `manager_comment`**, even on their own rows. RLS is per row, so this needs a trigger or function (see Golden rule 6). On insert by a non-manager, force `status = 'Idea'` and `manager_comment = null` (or reject).
+- **use_cases (manager):** can `SELECT` all rows and `UPDATE` `status` and `manager_comment`.
+- **Role check helper:** use a `SECURITY DEFINER` function such as `public.is_manager()` with a fixed `search_path`, so policies don't hit RLS recursion on `profiles`.
+- Promote a manager only through the Supabase SQL editor (e.g. `update profiles set role = 'manager' where ...`), never from the app.
+
+### Mandatory security tests
+
+Verify every rule against the real database (Supabase SQL editor with `set role authenticated` + JWT claims, or from the browser console with the anon key while logged in as an employee). Document the results in the PR:
+
+- Employee tries to read another employee's use case → **returns nothing / fails**
+- Employee tries to update `status` on their own use case → **fails**
+- Employee tries to update `manager_comment` → **fails**
+- Employee tries to update their own `role` → **fails**
+- Sign-up with `role: 'manager'` in metadata → profile still gets `employee`
+- Manager can read all use cases and update status + comment → **succeeds**
+- Logged-in user can read departments; anonymous user cannot read use cases
+
+## Features
+
+### Auth (`feature/auth`)
+- Sign up with email, password, full name and department (dropdown from `departments`)
+- Log in and log out. Session is kept with the Supabase client
+- Protected routes. Manager-only routes check `profile.role` (UI convenience; the DB still enforces)
+
+### Employee: Use cases (`feature/use-case-form`)
+- List of own use cases with status and manager comment (read only)
+- Create, edit and delete own use cases: title, problem, AI tool, department, hours saved per week
+- Form validation: title and problem required, hours ≥ 0
+
+### Manager: Review (`feature/manager-review`)
+- List of all use cases from all employees, with the author's name
+- Filters by status and by department
+- Change the status: Idea, Testing, In use, Rejected
+- Add or edit a short manager comment
+
+### Manager: Dashboard (`feature/dashboard`)
+- Total hours saved per week (**only status `In use`**)
+- Number of use cases per status
+- Hours saved per week by department (`In use` only, stated in the UI)
+- Most used AI tools (count per tool, sorted desc)
+- Number cards or simple tables. Charts optional
+
+### Other
+- **Seed data:** at least 10 sample use cases across at least 3 departments, so the dashboard shows real numbers (`supabase/seed.sql`; seed users/profiles as needed, with mixed statuses including several `In use`)
+- **Footer** with a link to the project's GitHub repository on every page
+
+## Git workflow
+
+- One GitHub repository. `main` is always deployable and auto-deploys to Netlify.
+- One branch per feature. The `/spec` command creates branches as `claude/feature/<slug>`. Branches named like `feature/auth`, `feature/use-case-form`, `feature/manager-review`, `feature/dashboard` are also fine.
+- Suggested order: `feature/setup` (Vite + Tailwind + Supabase client + `_redirects` + footer) → `feature/database` (migrations, RLS, seed) → `feature/auth` → `feature/use-case-form` → `feature/manager-review` → `feature/dashboard`.
+- Commit often, with messages that say what changed (e.g. `Add RLS policies for use_cases`).
+- Merge into `main` only via a pull request on GitHub. Make sure `npm run build` passes before opening a PR.
+- Commit or push only when the user asks.
+
+## Development workflow
+
+1. `/spec <idea>` → creates a branch and `_specs/<slug>.md` from `_specs/template.md`
+2. Plan mode → save the plan in `_plans/<slug>.md`
+3. Implement, add tests in `./tests`, run `npm run test` and `npm run build`
+4. For DB changes: add a new migration file (never edit an already-applied one), apply it in Supabase, and run the security tests above
+5. Open a PR → merge → Netlify deploys
+
+## Deployment checklist
+
+**Netlify**
+- Site connected to the GitHub repo, deploys from `main`
+- Build command `npm run build`, publish directory `dist`
+- Env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+- `public/_redirects` contains `/*  /index.html  200`
+
+**Supabase**
+- Authentication → URL Configuration → Site URL = the Netlify URL
+- Authentication → Email: **turn off email confirmation**, so the grader can sign up and log in right away
+- Free projects pause after about a week of inactivity. Open the dashboard and resume the project before grading
+
+## Coding conventions
+
+- Small, focused components. Data access goes through the single client in `src/lib/supabase.js`
+- Always handle `{ data, error }` from supabase-js and show errors to the user
+- Show loading and empty states
+- Do dashboard aggregations in the client from a single query, or in a SQL view/function (a view must respect RLS: use `security_invoker = true`)
+- No secrets in code. No `service_role` anywhere
