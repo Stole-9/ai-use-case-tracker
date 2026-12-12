@@ -158,12 +158,12 @@ describe('sign up', () => {
 });
 
 describe('log out and layout', () => {
-  it('signs out and ends on the login page', async () => {
+  it('signs out this browser only and ends on the login page', async () => {
     fake.state.session = session;
     const user = renderAt('/');
     await user.click(screen.getByRole('button', { name: 'Log out' }));
 
-    expect(signOut).toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(currentPath()).toBe('/login');
   });
 
