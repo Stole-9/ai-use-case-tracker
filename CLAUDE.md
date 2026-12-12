@@ -124,8 +124,8 @@ All of this goes into SQL migrations under `supabase/migrations/`:
 - **Profile creation trigger:** an `AFTER INSERT ON auth.users` trigger (`SECURITY DEFINER`) creates the `profiles` row from `raw_user_meta_data` (`full_name`, `department_id`). It **always sets `role = 'employee'`** and ignores any role sent from the client.
 - **`updated_at` trigger** on `use_cases`.
 - **RLS enabled on every table** (`departments`, `profiles`, `use_cases`).
-- **departments:** every authenticated user can `SELECT`. No client writes.
-- **profiles:** users can read their own profile. Managers can read all profiles (needed to show author names). Users can update their own `full_name`/`department_id` but **can never change `role`** (enforce with a trigger or column-level protection, not only with a policy).
+- **departments:** logged-in users and anonymous visitors (for the sign-up dropdown) can `SELECT`. No client writes. A `SECURITY DEFINER` list function may replace anonymous access later.
+- **profiles:** users can read their own profile. Managers can read all profiles (needed to show author names). Profiles are read-only from the app: no insert, update or delete grants or policies, so **nobody can change `role`**.
 - **use_cases (employee):** `SELECT`, `INSERT`, `UPDATE` and `DELETE` only where `user_id = auth.uid()`. On insert, `user_id` must equal `auth.uid()`.
 - **use_cases (employee, column protection):** employees **cannot set or change `status` or `manager_comment`**, even on their own rows. RLS is per row, so this needs a trigger or function (see Golden rule 6). On insert by a non-manager, force `status = 'Idea'` and `manager_comment = null` (or reject).
 - **use_cases (manager):** can `SELECT` all rows and `UPDATE` `status` and `manager_comment`.

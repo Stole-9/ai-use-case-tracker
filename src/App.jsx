@@ -1,0 +1,37 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import PublicOnlyRoute from './components/PublicOnlyRoute.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { supabase } from './lib/supabase.js';
+import Login from './pages/Login.jsx';
+import MyUseCases from './pages/MyUseCases.jsx';
+import SignUp from './pages/SignUp.jsx';
+
+export default function App() {
+  if (!supabase) {
+    return (
+      <p role="alert" className="p-8 text-center text-red-700">
+        Configuration error: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, then restart or
+        redeploy the app.
+      </p>
+    );
+  }
+
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<SignUp />} />
+          </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<MyUseCases />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
+  );
+}
