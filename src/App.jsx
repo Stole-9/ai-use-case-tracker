@@ -5,6 +5,7 @@ import PublicOnlyRoute from './components/PublicOnlyRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { supabase } from './lib/supabase.js';
 import Login from './pages/Login.jsx';
+import ManagerReview from './pages/ManagerReview.jsx';
 import MyUseCases from './pages/MyUseCases.jsx';
 import SignUp from './pages/SignUp.jsx';
 import UseCaseForm from './pages/UseCaseForm.jsx';
@@ -31,6 +32,9 @@ export default function App() {
             <Route path="/" element={<MyUseCases />} />
             <Route path="/use-cases/new" element={<UseCaseForm />} />
             <Route path="/use-cases/:id/edit" element={<UseCaseForm />} />
+          </Route>
+          <Route element={<ProtectedRoute role="manager" />}>
+            <Route path="/review" element={<ManagerReview />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

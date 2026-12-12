@@ -114,6 +114,13 @@ if (MANAGER_EMAIL && MANAGER_PASSWORD) {
   const seen = await manager.from('use_cases').select().eq('id', row.id);
   check('manager can read an employee\'s use case', seen.data?.length === 1, seen.error?.message);
 
+  const named = await manager
+    .from('use_cases')
+    .select('author:profiles(full_name)')
+    .eq('id', row.id)
+    .single();
+  check('manager can read the author\'s name', named.data?.author?.full_name === 'UC Test a', named.error?.message);
+
   const review = await manager
     .from('use_cases')
     .update({ status: 'Testing', manager_comment: 'Checked' })
