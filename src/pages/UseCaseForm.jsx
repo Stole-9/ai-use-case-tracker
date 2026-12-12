@@ -8,6 +8,7 @@ import { AI_TOOLS } from '../lib/constants.js';
 import { dataErrorMessage } from '../lib/errors.js';
 import { supabase } from '../lib/supabase.js';
 import { useDepartments } from '../lib/useDepartments.js';
+import { alertBox, btnPrimary, card, muted, textLink } from '../lib/ui.js';
 
 const emptyForm = { title: '', problem: '', aiTool: '', departmentId: null, hours: '' };
 
@@ -101,12 +102,12 @@ export default function UseCaseForm() {
     }
   }
 
-  if (loading) return <Loading />;
+  if (loading) return <Loading shape="form" />;
   if (loadError) {
     return (
       <div>
-        <p role="alert" className="mb-4 text-red-700">{loadError}</p>
-        <Link to="/" className="underline">Back to my use cases</Link>
+        <p role="alert" className={`mb-4 ${alertBox}`}>{loadError}</p>
+        <Link to="/" className={textLink}>Back to my use cases</Link>
       </div>
     );
   }
@@ -116,17 +117,17 @@ export default function UseCaseForm() {
       <h1 className="mb-6 text-2xl font-semibold">{id ? 'Edit use case' : 'New use case'}</h1>
 
       {review && (
-        <div className="mb-6 rounded border border-slate-200 bg-white p-4 text-sm">
+        <div className={`${card} mb-4 p-4 text-sm`}>
           <p>
             Status: <StatusBadge status={review.status} />
           </p>
-          <p className="mt-2 text-slate-600">Manager comment: {review.comment || '—'}</p>
+          <p className={`mt-2 ${muted}`}>Manager comment: {review.comment || '—'}</p>
         </div>
       )}
 
-      <form noValidate onSubmit={handleSubmit} className="space-y-4">
+      <form noValidate onSubmit={handleSubmit} className={`${card} space-y-4 p-6`}>
         {(message || departmentsError) && (
-          <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">
+          <p role="alert" className={alertBox}>
             {message || departmentsError}
           </p>
         )}
@@ -175,11 +176,11 @@ export default function UseCaseForm() {
           <button
             type="submit"
             disabled={pending}
-            className="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
+            className={btnPrimary}
           >
             {pending ? 'Please wait…' : 'Save'}
           </button>
-          <Link to="/" className="underline">Cancel</Link>
+          <Link to="/" className={textLink}>Cancel</Link>
         </div>
       </form>
     </div>

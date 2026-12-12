@@ -14,7 +14,7 @@ import UseCaseForm from './pages/UseCaseForm.jsx';
 export default function App() {
   if (!supabase) {
     return (
-      <p role="alert" className="p-8 text-center text-red-700">
+      <p role="alert" className="p-8 text-center text-rose-700">
         Configuration error: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, then restart or
         redeploy the app.
       </p>

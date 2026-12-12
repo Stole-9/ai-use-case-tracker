@@ -36,10 +36,10 @@ export default function DonutChart({ label, unit, items }) {
             <title>{describe(s)}</title>
           </circle>
         ))}
-        <text x="21" y="21" textAnchor="middle" className="fill-zinc-900 text-[7px] font-semibold">
+        <text x="21" y="21" textAnchor="middle" className="fill-zinc-900 dark:fill-zinc-100 text-[7px] font-semibold">
           {formatNumber(total)}
         </text>
-        <text x="21" y="26" textAnchor="middle" className="fill-zinc-500 text-[3px]">
+        <text x="21" y="26" textAnchor="middle" className="fill-zinc-500 dark:fill-zinc-400 text-[3px]">
           {unit}
         </text>
       </svg>

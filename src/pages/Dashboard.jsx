@@ -7,24 +7,25 @@ import { dataErrorMessage } from '../lib/errors.js';
 import { formatNumber, summarize } from '../lib/stats.js';
 import { supabase } from '../lib/supabase.js';
 import { useDepartments } from '../lib/useDepartments.js';
+import { alertBox, card, muted, textLink } from '../lib/ui.js';
 
 // Checked to stay distinct for colour-blind readers. Assigned in department name order.
 const DEPARTMENT_COLORS = ['#4f46e5', '#0ea5e9', '#d97706', '#7c3aed', '#059669'];
 const OTHER_COLOR = '#71717a';
 const STATUS_COLORS = {
-  Idea: '#94a3b8',
+  Idea: '#0ea5e9',
   Testing: '#f59e0b',
   'In use': '#10b981',
   Rejected: '#f43f5e',
 };
 
-const cardClass = 'rounded-2xl bg-white p-5 shadow-sm ring-1 ring-zinc-900/5';
+const cardClass = `${card} p-5`;
 
 function Card({ title, note, className = '', children }) {
   return (
     <section aria-label={title} className={`${cardClass} ${className}`}>
       <h2 className="font-semibold">{title}</h2>
-      <p className="mb-4 text-xs text-zinc-500">{note}</p>
+      <p className={`mb-4 text-xs ${muted}`}>{note}</p>
       {children}
     </section>
   );
@@ -36,14 +37,14 @@ function Tile({ title, value, note, hero }) {
     : cardClass;
   return (
     <div role="group" aria-label={title} className={style}>
-      <p className={`text-sm ${hero ? 'text-indigo-100' : 'text-zinc-600'}`}>{title}</p>
+      <p className={`text-sm ${hero ? 'text-indigo-100' : muted}`}>{title}</p>
       <p className={`font-semibold tabular-nums ${hero ? 'text-5xl' : 'text-3xl'}`}>{value}</p>
-      <p className={`text-xs ${hero ? 'text-indigo-100' : 'text-zinc-500'}`}>{note}</p>
+      <p className={`text-xs ${hero ? 'text-indigo-100' : muted}`}>{note}</p>
     </div>
   );
 }
 
-const Empty = ({ children }) => <p className="py-6 text-center text-sm text-zinc-500">{children}</p>;
+const Empty = ({ children }) => <p className={`py-6 text-center text-sm ${muted}`}>{children}</p>;
 
 export default function Dashboard() {
   const [useCases, setUseCases] = useState(null); // null = loading
@@ -73,7 +74,7 @@ export default function Dashboard() {
     return (
       <>
         {heading}
-        <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className={alertBox}>
           {message || departmentsError}
         </p>
       </>
@@ -83,7 +84,7 @@ export default function Dashboard() {
     return (
       <>
         {heading}
-        <Loading />
+        <Loading shape="dashboard" />
       </>
     );
   }
@@ -101,7 +102,7 @@ export default function Dashboard() {
   const noHours = (
     <Empty>
       No hours yet. Mark a use case <b>In use</b> on the{' '}
-      <Link to="/review" className="text-brand-600 underline">
+      <Link to="/review" className={textLink}>
         Review page
       </Link>
       .
@@ -166,7 +167,7 @@ export default function Dashboard() {
 
         <Card title="Departments" note="Hours per week, only use cases In use" className="lg:col-span-2">
           <table className="w-full text-sm">
-            <thead className="text-left text-xs text-zinc-500">
+            <thead className={`text-left text-xs ${muted}`}>
               <tr>
                 <th scope="col" className="pb-2 font-medium">Department</th>
                 <th scope="col" className="w-1/3 pb-2">
@@ -178,7 +179,7 @@ export default function Dashboard() {
             </thead>
             <tbody>
               {ranked.map((d) => (
-                <tr key={d.id} className="border-t border-zinc-100 hover:bg-zinc-50">
+                <tr key={d.id} className="border-t border-zinc-100 hover:bg-zinc-50 dark:border-white/10 dark:hover:bg-white/5">
                   <th scope="row" className="py-2 text-left font-normal">{d.name}</th>
                   <td aria-hidden="true" className="px-3">
                     <span

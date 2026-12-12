@@ -6,6 +6,7 @@ import { STATUSES } from '../lib/constants.js';
 import { dataErrorMessage } from '../lib/errors.js';
 import { supabase } from '../lib/supabase.js';
 import { useDepartments } from '../lib/useDepartments.js';
+import { alertBox, card, muted } from '../lib/ui.js';
 
 const COLUMNS =
   'id, title, problem, ai_tool, department_id, hours_saved_per_week, status, manager_comment, created_at, departments(name), author:profiles(full_name)';
@@ -46,7 +47,7 @@ export default function ManagerReview() {
     <section>
       <h1 className="mb-6 text-2xl font-semibold">Review use cases</h1>
 
-      <div className="mb-4 flex flex-wrap items-end gap-4">
+      <div className={`${card} mb-4 flex flex-wrap items-end gap-4 p-4`}>
         <label className="block text-sm font-medium">
           Filter by status
           <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -74,21 +75,21 @@ export default function ManagerReview() {
           </select>
         </label>
         {useCases && (
-          <p className="pb-2 text-sm text-slate-500">
+          <p className={`pb-2 text-sm ${muted}`}>
             Showing {shown} of {useCases.length}
           </p>
         )}
       </div>
 
       {(message || departmentsError) && (
-        <p role="alert" className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className={`mb-4 ${alertBox}`}>
           {message || departmentsError}
         </p>
       )}
 
-      {useCases === null && <Loading />}
+      {useCases === null && <Loading shape="rows" />}
       {useCases && !shown && !message && (
-        <p className="text-slate-600">
+        <p className={`${card} p-8 text-center ${muted}`}>
           {useCases.length ? 'No use cases match these filters.' : 'There are no use cases yet.'}
         </p>
       )}

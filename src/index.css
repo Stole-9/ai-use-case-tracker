@@ -1,8 +1,49 @@
 @import "tailwindcss";
 
-/* Brand colours from Design.md. */
+/* Dark mode is switched by the "dark" class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand colours and font from Design.md. */
 @theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --color-brand-500: #6366f1;
   --color-brand-600: #4f46e5;
   --color-accent-600: #7c3aed;
+}
+
+@layer base {
+  html.dark {
+    color-scheme: dark;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+/* Soft moving gradient behind the login and sign-up value line. */
+.gradient-mesh {
+  background-color: #4f46e5;
+  background-image:
+    radial-gradient(at 20% 20%, #7c3aed 0, transparent 55%),
+    radial-gradient(at 80% 30%, #0284c7 0, transparent 50%),
+    radial-gradient(at 50% 85%, #9333ea 0, transparent 55%);
+  background-size: 160% 160%;
+  animation: mesh 18s ease-in-out infinite alternate;
+}
+
+@keyframes mesh {
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation: none !important;
+  }
 }

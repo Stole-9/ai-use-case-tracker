@@ -8,7 +8,7 @@ export default function BarChart({ label, items }) {
         <li
           key={item.label}
           title={item.tooltip}
-          className="grid grid-cols-[5.5rem_1fr_2rem] items-center gap-3 rounded-lg text-sm hover:bg-zinc-50"
+          className="grid grid-cols-[5.5rem_1fr_2rem] items-center gap-3 rounded-lg text-sm hover:bg-zinc-50 dark:hover:bg-white/5"
         >
           <span>{item.label}</span>
           <span aria-hidden="true" className="h-4">

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import AuthForm, { Field, inputClass } from '../components/AuthForm.jsx';
 import { loginErrorMessage } from '../lib/errors.js';
 import { supabase } from '../lib/supabase.js';
+import { textLink } from '../lib/ui.js';
 import { isValidEmail } from '../lib/validation.js';
 
 export default function Login() {
@@ -39,7 +40,7 @@ export default function Login() {
       message={message}
       footer={
         <>
-          No account? <Link to="/signup" className="underline">Sign up</Link>
+          No account? <Link to="/signup" className={textLink}>Sign up</Link>
         </>
       }
     >

@@ -4,6 +4,7 @@ import AuthForm, { Field, inputClass } from '../components/AuthForm.jsx';
 import { signUpErrorMessage } from '../lib/errors.js';
 import { supabase } from '../lib/supabase.js';
 import { useDepartments } from '../lib/useDepartments.js';
+import { textLink } from '../lib/ui.js';
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../lib/validation.js';
 
 export default function SignUp() {
@@ -55,7 +56,7 @@ export default function SignUp() {
       message={message || departmentsError}
       footer={
         <>
-          Already registered? <Link to="/login" className="underline">Log in</Link>
+          Already registered? <Link to="/login" className={textLink}>Log in</Link>
         </>
       }
     >
