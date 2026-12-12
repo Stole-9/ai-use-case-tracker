@@ -34,10 +34,10 @@ export function AuthProvider({ children }) {
     };
   }, [userId]);
 
+  // Ends the session in this browser only; other devices stay logged in.
+  // The local session is removed even if the server cannot be reached.
   async function signOut() {
-    const { error } = await supabase.auth.signOut();
-    // If the server cannot be reached, still end the session in this browser.
-    if (error) await supabase.auth.signOut({ scope: 'local' });
+    await supabase.auth.signOut({ scope: 'local' });
   }
 
   const current = result && result.userId === userId ? result : null;
