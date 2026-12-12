@@ -1,34 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthForm, { Field, inputClass } from '../components/AuthForm.jsx';
 import { signUpErrorMessage } from '../lib/errors.js';
 import { supabase } from '../lib/supabase.js';
+import { useDepartments } from '../lib/useDepartments.js';
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../lib/validation.js';
 
 export default function SignUp() {
   const [form, setForm] = useState({ fullName: '', email: '', password: '', departmentId: '' });
-  const [departments, setDepartments] = useState(null); // null = loading
-  const [departmentsError, setDepartmentsError] = useState('');
+  const { departments, departmentsError } = useDepartments();
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    supabase
-      .from('departments')
-      .select('id, name')
-      .order('name')
-      .then(({ data, error }) => {
-        if (!active) return;
-        setDepartments(data ?? []);
-        if (error) setDepartmentsError('Could not load departments. Refresh the page to try again.');
-        else if (!data.length) setDepartmentsError('No departments are set up yet.');
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const update = (name) => (event) => setForm({ ...form, [name]: event.target.value });
 

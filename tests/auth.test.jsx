@@ -27,7 +27,10 @@ const fake = vi.hoisted(() => {
     from: (table) => ({
       select: () => ({
         order: () => Promise.resolve({ data: departments, error: null }),
-        eq: () => ({ single: () => Promise.resolve({ data: profile, error: null }) }),
+        eq: () => ({
+          single: () => Promise.resolve({ data: profile, error: null }),
+          order: () => Promise.resolve({ data: [], error: null }),
+        }),
       }),
       table,
     }),

@@ -21,3 +21,7 @@ export function signUpErrorMessage(error) {
   }
   return error.message;
 }
+
+export function dataErrorMessage(error, fallback) {
+  return isNetworkError(error) ? NETWORK_MESSAGE : fallback;
+}
