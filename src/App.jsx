@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import PublicOnlyRoute from './components/PublicOnlyRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { supabase } from './lib/supabase.js';
+import Dashboard from './pages/Dashboard.jsx';
 import Login from './pages/Login.jsx';
 import ManagerReview from './pages/ManagerReview.jsx';
 import MyUseCases from './pages/MyUseCases.jsx';
@@ -35,6 +36,7 @@ export default function App() {
           </Route>
           <Route element={<ProtectedRoute role="manager" />}>
             <Route path="/review" element={<ManagerReview />} />
+            <Route path="/dashboard" element={<Dashboard />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

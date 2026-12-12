@@ -29,7 +29,7 @@ Everything runs on free tiers: **Vite + React + supabase-js + Tailwind**, the da
 | Tests      | Vitest + React Testing Library (in `./tests`)            |
 | Hosting    | Netlify (continuous deployment from GitHub `main`)       |
 
-Use plain JavaScript (JSX) unless the user asks for TypeScript. Keep dependencies minimal. Charts are optional: number cards and simple tables are enough.
+Use plain JavaScript (JSX) unless the user asks for TypeScript. Keep dependencies minimal. The dashboard has charts (required), built with our own components in `src/components/charts/`, not a chart library. Visual style: see `Design.md`.
 
 ## Commands
 
@@ -167,7 +167,7 @@ Verify every rule against the real database (Supabase SQL editor with `set role 
 - Number of use cases per status
 - Hours saved per week by department (`In use` only, stated in the UI)
 - Most used AI tools (count per tool, sorted desc)
-- Number cards or simple tables. Charts optional
+- Number cards, charts (required) and a department table
 
 ### Other
 - **Seed data:** at least 10 sample use cases across at least 3 departments, so the dashboard shows real numbers (`supabase/seed.sql`; seed users/profiles as needed, with mixed statuses including several `In use`)
