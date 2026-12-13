@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PlusIcon } from '../components/icons.jsx';
 import Loading from '../components/Loading.jsx';
+import Screenshot from '../components/Screenshot.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { dataErrorMessage } from '../lib/errors.js';
+import { removeImage } from '../lib/images.js';
 import { supabase } from '../lib/supabase.js';
 import { alertBox, btnPrimary, btnSecondary, card, chip, muted } from '../lib/ui.js';
 
@@ -19,7 +21,7 @@ export default function MyUseCases() {
     // Filter by author: the database lets managers read every row.
     supabase
       .from('use_cases')
-      .select('id, title, ai_tool, hours_saved_per_week, status, manager_comment, departments(name)')
+      .select('id, title, ai_tool, hours_saved_per_week, status, manager_comment, image_path, departments(name)')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -50,6 +52,7 @@ export default function MyUseCases() {
       return;
     }
     if (!data.length) setMessage('That use case no longer exists.');
+    else if (useCase.image_path) await removeImage(useCase.image_path);
     setUseCases((rows) => rows.filter((row) => row.id !== useCase.id));
   }
 
@@ -112,6 +115,9 @@ export default function MyUseCases() {
                   {useCase.hours_saved_per_week}
                   <span className={`ml-1 text-sm font-normal ${muted}`}>h/wk</span>
                 </p>
+                {useCase.image_path && (
+                  <Screenshot path={useCase.image_path} alt={`Screenshot for ${useCase.title}`} />
+                )}
                 {useCase.manager_comment && (
                   <div className="rounded-xl border border-dashed border-zinc-300 p-3 text-sm dark:border-zinc-700">
                     <p className={`text-xs font-medium ${muted}`}>Manager note</p>

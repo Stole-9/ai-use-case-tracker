@@ -124,9 +124,8 @@ Required names. Do not rename.
 | manager_comment | text | optional, manager only |
 | created_at | timestamptz | default `now()` |
 | updated_at | timestamptz | set by a trigger on every update |
+| image_path | text | stretch goal 2: optional; `<user_id>/<id>` in the private `screenshots` bucket (PNG or JPG, max 2 MB) |
 | category | text | stretch goal 1: `Writing`, `Analysis`, `Customer support`, `Coding`, `Research`, `Automation`, `Other` |
-
-Stretch goal 2 also needs to link a use case to its one image; the column name is decided in that feature's plan.
 
 Status values are exactly `Idea`, `Testing`, `In use`, `Rejected` (note the space in `In use`). Use shared constants in the frontend (e.g. `src/lib/constants.js`) for statuses and AI tools.
 

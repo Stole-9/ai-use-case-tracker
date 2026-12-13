@@ -31,8 +31,8 @@ export default function App() {
           </Route>
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<MyUseCases />} />
-            <Route path="/use-cases/new" element={<UseCaseForm />} />
-            <Route path="/use-cases/:id/edit" element={<UseCaseForm />} />
+            <Route path="/use-cases/new" element={<UseCaseForm key="new" />} />
+            <Route path="/use-cases/:id/edit" element={<UseCaseForm key="edit" />} />
           </Route>
           <Route element={<ProtectedRoute role="manager" />}>
             <Route path="/review" element={<ManagerReview />} />

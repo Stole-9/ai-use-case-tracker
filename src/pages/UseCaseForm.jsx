@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Field, inputClass } from '../components/AuthForm.jsx';
 import Loading from '../components/Loading.jsx';
+import ScreenshotField from '../components/ScreenshotField.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { AI_TOOLS } from '../lib/constants.js';
 import { dataErrorMessage } from '../lib/errors.js';
+import { imagePath, removeImage, uploadImage } from '../lib/images.js';
 import { supabase } from '../lib/supabase.js';
 import { useDepartments } from '../lib/useDepartments.js';
 import { alertBox, btnPrimary, card, muted, textLink } from '../lib/ui.js';
 
 const emptyForm = { title: '', problem: '', aiTool: '', departmentId: null, hours: '' };
+const noImageChange = { file: null, removed: false };
 
 export default function UseCaseForm() {
   const { id } = useParams(); // undefined when creating
@@ -24,15 +27,18 @@ export default function UseCaseForm() {
   const [loading, setLoading] = useState(Boolean(id));
   const [loadError, setLoadError] = useState('');
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState('');
+  // A new use case whose upload failed arrives here with a message.
+  const [message, setMessage] = useState(useLocation().state?.message ?? '');
   const [pending, setPending] = useState(false);
+  const [savedPath, setSavedPath] = useState(null);
+  const [image, setImage] = useState(noImageChange);
 
   useEffect(() => {
     if (!id) return undefined;
     let active = true;
     supabase
       .from('use_cases')
-      .select('title, problem, ai_tool, department_id, hours_saved_per_week, status, manager_comment')
+      .select('title, problem, ai_tool, department_id, hours_saved_per_week, status, manager_comment, image_path')
       .eq('id', id)
       .eq('user_id', userId)
       .maybeSingle()
@@ -49,6 +55,7 @@ export default function UseCaseForm() {
             hours: String(data.hours_saved_per_week),
           });
           setReview({ status: data.status, comment: data.manager_comment });
+          setSavedPath(data.image_path ?? null);
         }
         setLoading(false);
       });
@@ -60,6 +67,29 @@ export default function UseCaseForm() {
   // null = not chosen yet, so the user's own department is preselected.
   const departmentId = form.departmentId ?? profile?.department_id ?? '';
   const update = (name) => (event) => setForm({ ...form, [name]: event.target.value });
+
+  // Uploads or removes the screenshot after the use case is saved.
+  // Returns a message when that did not work.
+  async function saveImage(useCaseId) {
+    const link = (value) =>
+      supabase.from('use_cases').update({ image_path: value }).eq('id', useCaseId).select('id');
+
+    if (image.file) {
+      const path = imagePath(userId, useCaseId);
+      const upload = await uploadImage(path, image.file);
+      if (upload.error) return 'The use case was saved, but the screenshot could not be uploaded.';
+      if (savedPath !== path) {
+        const { data, error } = await link(path);
+        if (error || !data.length) return 'The use case was saved, but the screenshot could not be attached.';
+      }
+    } else if (image.removed && savedPath) {
+      const { data, error } = await link(null);
+      if (error || !data.length) return 'The use case was saved, but the screenshot could not be removed.';
+      // No longer linked. If this fails, the private file is overwritten by the next upload.
+      await removeImage(savedPath);
+    }
+    return '';
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -98,7 +128,19 @@ export default function UseCaseForm() {
       setMessage('Use case not found. It may have been deleted.');
       setPending(false);
     } else {
-      navigate('/');
+      const problemWithImage = await saveImage(data[0].id);
+      if (!problemWithImage) {
+        navigate('/');
+      } else if (id) {
+        setMessage(problemWithImage);
+        setPending(false);
+      } else {
+        // Continue on the edit screen, so saving again does not create a second copy.
+        navigate(`/use-cases/${data[0].id}/edit`, {
+          replace: true,
+          state: { message: `${problemWithImage} Choose the image again and save.` },
+        });
+      }
     }
   }
 
@@ -172,6 +214,7 @@ export default function UseCaseForm() {
             onChange={update('hours')}
           />
         </Field>
+        <ScreenshotField savedPath={savedPath} {...image} onChange={setImage} />
         <div className="flex items-center gap-4">
           <button
             type="submit"
