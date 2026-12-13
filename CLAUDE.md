@@ -8,6 +8,8 @@ Guidance for Claude Code when working in this repository.
 
 Everything runs on free tiers: **Vite + React + supabase-js + Tailwind**, the database and auth on **Supabase**, hosting on **Netlify**, with automatic deploys from GitHub `main`.
 
+The core app is built and live. Two optional stretch goals come next (see Stretch goals), in this order: a screenshot attachment in Supabase Storage, then auto-categorization with a Supabase Edge Function. Categorization uses the Gemini API free tier.
+
 ## Golden rules
 
 1. **Security lives in the database, not the frontend.** Hiding a button is not security. Every permission rule must be enforced by RLS policies, triggers or database functions. The UI only mirrors those rules for usability.
@@ -17,6 +19,7 @@ Everything runs on free tiers: **Vite + React + supabase-js + Tailwind**, the da
 5. **Every schema change is a migration file** in `supabase/migrations/`, so the database can be rebuilt from the code.
 6. **Before writing the status/comment protection (trigger or function), explain the options first** (trigger vs. `SECURITY DEFINER` RPC vs. column privileges) with their trade-offs, and wait for the user to pick one. This is a course requirement.
 7. Don't commit `.env`. Keep `.env.example` up to date with variable names only, no values.
+8. **The LLM API key lives only in Supabase secrets** (`supabase secrets set`). It must never appear in the frontend or the repository: not in `.env`, `.env.example`, Netlify or any `VITE_` variable.
 
 ## Tech stack
 
@@ -26,6 +29,8 @@ Everything runs on free tiers: **Vite + React + supabase-js + Tailwind**, the da
 | UI         | React (function components + hooks), React Router        |
 | Styling    | Tailwind CSS                                             |
 | Backend    | Supabase (Postgres, Auth, RLS) via `@supabase/supabase-js` |
+| Server code | Supabase Edge Functions (`supabase/functions/`), calling the Gemini API (stretch goal 1) |
+| File storage | Supabase Storage, private bucket (stretch goal 2)      |
 | Tests      | Vitest + React Testing Library (in `./tests`)            |
 | Hosting    | Netlify (continuous deployment from GitHub `main`)       |
 
@@ -40,6 +45,10 @@ npm run build        # production build to dist/
 npm run preview      # preview the production build
 npm run test         # run Vitest
 npm run lint         # lint (if configured)
+
+# Edge Functions (Supabase CLI)
+supabase secrets set <NAME>=<value>               # run by the user; never write the value into a file
+supabase functions deploy categorize-use-case
 ```
 
 ## Environment variables
@@ -51,7 +60,7 @@ VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
 ```
 
-Set the same two variables in Netlify → Site settings → Environment variables. Nothing else is needed in the frontend.
+Set the same two variables in Netlify → Site settings → Environment variables. Nothing else is needed in the frontend. The LLM API key is not one of these: it is a Supabase secret, read only by the Edge Function.
 
 ## Planned project structure
 
@@ -73,6 +82,7 @@ Set the same two variables in Netlify → Site settings → Environment variable
 │   └── main.jsx
 ├── supabase/
 │   ├── migrations/              # schema, triggers, functions, RLS, numbered and ordered
+│   ├── functions/               # Edge Functions, e.g. categorize-use-case/
 │   └── seed.sql                 # departments + ≥10 sample use cases across ≥3 departments
 ├── tests/                       # Vitest tests
 ├── _specs/                      # feature specs (created via /spec)
@@ -114,6 +124,9 @@ Required names. Do not rename.
 | manager_comment | text | optional, manager only |
 | created_at | timestamptz | default `now()` |
 | updated_at | timestamptz | set by a trigger on every update |
+| category | text | stretch goal 1: `Writing`, `Analysis`, `Customer support`, `Coding`, `Research`, `Automation`, `Other` |
+
+Stretch goal 2 also needs to link a use case to its one image; the column name is decided in that feature's plan.
 
 Status values are exactly `Idea`, `Testing`, `In use`, `Rejected` (note the space in `In use`). Use shared constants in the frontend (e.g. `src/lib/constants.js`) for statuses and AI tools.
 
@@ -144,6 +157,13 @@ Verify every rule against the real database (Supabase SQL editor with `set role 
 - Manager can read all use cases and update status + comment → **succeeds**
 - Logged-in user can read departments; anonymous user cannot read use cases
 
+Added by the stretch goals:
+
+- The LLM API key is not in the repository or in the built frontend (`dist/`)
+- The author and a manager can view a use case's image → **succeeds**
+- Another employee tries to view it → **fails**
+- Anonymous visitor tries to view it → **fails**
+
 ## Features
 
 ### Auth (`feature/auth`)
@@ -173,11 +193,30 @@ Verify every rule against the real database (Supabase SQL editor with `set role 
 - **Seed data:** at least 10 sample use cases across at least 3 departments, so the dashboard shows real numbers (`supabase/seed.sql`; seed users/profiles as needed, with mixed statuses including several `In use`)
 - **Footer** with a link to the project's GitHub repository on every page
 
+## Stretch goals
+
+Optional; they do not affect the grade. The numbers are the course's; **build 2 (screenshot attachment) first, then 1 (auto-categorization)**. Build them one at a time, each with its own spec, plan, implementation, tests and pull request. Don't add requirements beyond these; where something is not specified, ask in the plan.
+
+### 1. Auto-categorization with a Supabase Edge Function (`claude/feature/<slug>`)
+- Add a `category` column to `use_cases`
+- Write an Edge Function `categorize-use-case` that receives the title and problem, calls an LLM API (Claude or OpenAI; we use Google's Gemini instead, on its free tier, by the project owner's choice) and returns one category from a fixed list: Writing, Analysis, Customer support, Coding, Research, Automation, Other
+- Call it after a use case is created and save the result in the `category` column
+- Store the LLM API key as a Supabase secret (`supabase secrets set`). It must never appear in the frontend or the repository
+- Deploy the function with the Supabase CLI (`supabase functions deploy`) and keep its code in `supabase/functions/`
+- Show the number of use cases per category on the dashboard
+
+### 2. Screenshot attachment (`claude/feature/<slug>`)
+- Employees can attach one image to a use case
+- Store it in a private Supabase Storage bucket, with policies so only the author and managers can view it
+
+The bucket and its policies are created by a migration. As with Golden rule 6, explain the protection options before writing protection code (for example, who may write `category`).
+
 ## Git workflow
 
 - One GitHub repository. `main` is always deployable and auto-deploys to Netlify.
 - One branch per feature. The `/spec` command creates branches as `claude/feature/<slug>`. Branches named like `feature/auth`, `feature/use-case-form`, `feature/manager-review`, `feature/dashboard` are also fine.
 - Suggested order: `feature/setup` (Vite + Tailwind + Supabase client + `_redirects` + footer) → `feature/database` (migrations, RLS, seed) → `feature/auth` → `feature/use-case-form` → `feature/manager-review` → `feature/dashboard`.
+- Stretch goals: one pull request for this spec update, then one per feature (screenshot attachment first, then auto-categorization).
 - Commit often, with messages that say what changed (e.g. `Add RLS policies for use_cases`).
 - Merge into `main` only via a pull request on GitHub. Make sure `npm run build` passes before opening a PR.
 - Commit or push only when the user asks.
@@ -189,6 +228,8 @@ Verify every rule against the real database (Supabase SQL editor with `set role 
 3. Implement, add tests in `./tests`, run `npm run test` and `npm run build`
 4. For DB changes: add a new migration file (never edit an already-applied one), apply it in Supabase, and run the security tests above
 5. Open a PR → merge → Netlify deploys
+
+Netlify deploys only the frontend. Migrations and Edge Functions are applied to Supabase separately, so do that before merging a PR whose frontend depends on them.
 
 ## Deployment checklist
 
@@ -202,6 +243,7 @@ Verify every rule against the real database (Supabase SQL editor with `set role 
 - Authentication → URL Configuration → Site URL = the Netlify URL
 - Authentication → Email: **turn off email confirmation**, so the grader can sign up and log in right away
 - Free projects pause after about a week of inactivity. Open the dashboard and resume the project before grading
+- Stretch goals: new migrations applied, LLM API key set with `supabase secrets set`, `categorize-use-case` deployed with `supabase functions deploy`
 
 ## Coding conventions
 
