@@ -9,7 +9,7 @@ import { useDepartments } from '../lib/useDepartments.js';
 import { alertBox, card, muted } from '../lib/ui.js';
 
 const COLUMNS =
-  'id, title, problem, ai_tool, department_id, hours_saved_per_week, status, manager_comment, created_at, image_path, departments(name), author:profiles(full_name)';
+  'id, title, problem, ai_tool, department_id, hours_saved_per_week, status, manager_comment, created_at, image_path, category, departments(name), author:profiles(full_name)';
 
 export default function ManagerReview() {
   const [useCases, setUseCases] = useState(null); // null = loading

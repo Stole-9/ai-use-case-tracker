@@ -53,6 +53,7 @@ export default function ReviewCard({ useCase, onSaved }) {
         <span>{useCase.author?.full_name ?? 'Unknown author'}</span>
         <span className={chip}>{useCase.departments?.name}</span>
         <span className={chip}>{useCase.ai_tool}</span>
+        {useCase.category && <span className={chip} title="Category">{useCase.category}</span>}
         <span className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
           {useCase.hours_saved_per_week} h/week
         </span>

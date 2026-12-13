@@ -19,7 +19,7 @@ The core app is built and live. Two optional stretch goals come next (see Stretc
 5. **Every schema change is a migration file** in `supabase/migrations/`, so the database can be rebuilt from the code.
 6. **Before writing the status/comment protection (trigger or function), explain the options first** (trigger vs. `SECURITY DEFINER` RPC vs. column privileges) with their trade-offs, and wait for the user to pick one. This is a course requirement.
 7. Don't commit `.env`. Keep `.env.example` up to date with variable names only, no values.
-8. **The LLM API key lives only in Supabase secrets** (`supabase secrets set`). It must never appear in the frontend or the repository: not in `.env`, `.env.example`, Netlify or any `VITE_` variable.
+8. **The LLM API key lives only in Supabase secrets** (`supabase secrets set`). It must never appear in the frontend or the repository: not in `.env`, `.env.example`, Netlify or any `VITE_` variable. The `categorize-use-case` Edge Function also uses the server-only Supabase key that Supabase provides inside functions; that key is never written in any file.
 
 ## Tech stack
 

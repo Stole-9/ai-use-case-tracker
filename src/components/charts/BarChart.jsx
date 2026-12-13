@@ -1,5 +1,5 @@
 // Horizontal bars. Each value is also written as text, so nothing depends on colour.
-export default function BarChart({ label, items }) {
+export default function BarChart({ label, items, wideLabels = false }) {
   const max = Math.max(...items.map((item) => item.value), 1);
 
   return (
@@ -8,7 +8,7 @@ export default function BarChart({ label, items }) {
         <li
           key={item.label}
           title={item.tooltip}
-          className="grid grid-cols-[5.5rem_1fr_2rem] items-center gap-3 rounded-lg text-sm hover:bg-zinc-50 dark:hover:bg-white/5"
+          className={`grid ${wideLabels ? 'grid-cols-[8rem_1fr_2rem]' : 'grid-cols-[5.5rem_1fr_2rem]'} items-center gap-3 rounded-lg text-sm hover:bg-zinc-50 dark:hover:bg-white/5`}
         >
           <span>{item.label}</span>
           <span aria-hidden="true" className="h-4">
