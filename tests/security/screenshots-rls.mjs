@@ -75,7 +75,9 @@ const upload = (supabase, path, body = image, contentType = 'image/png') =>
   supabase.storage
     .from(BUCKET)
     .upload(path, new Blob([body], { type: contentType }), { upsert: true, contentType, cacheControl: '0' });
-const download = (supabase, path) => supabase.storage.from(BUCKET).download(path);
+// The nonce skips cached copies, so each read shows what is stored right now.
+const download = (supabase, path) =>
+  supabase.storage.from(BUCKET).download(path, { cacheNonce: crypto.randomUUID() });
 const remove = (supabase, path) => supabase.storage.from(BUCKET).remove([path]);
 const size = async (supabase, path) => (await download(supabase, path)).data?.size;
 const link = (user, id, value) =>
@@ -118,10 +120,11 @@ const huge = await upload(a.supabase, pathA, Buffer.alloc(2 * 1024 * 1024 + 1));
 check('a file over 2 MB is refused', Boolean(huge.error), 'uploaded');
 
 const replaced = await upload(a.supabase, pathA, other);
+const replacedSize = await size(a.supabase, pathA);
 check(
   'author can replace the image',
-  !replaced.error && (await size(a.supabase, pathA)) === other.length,
-  replaced.error?.message,
+  !replaced.error && replacedSize === other.length,
+  replaced.error?.message ?? `read back ${replacedSize} bytes, expected ${other.length}`,
 );
 
 if (MANAGER_EMAIL && MANAGER_PASSWORD) {

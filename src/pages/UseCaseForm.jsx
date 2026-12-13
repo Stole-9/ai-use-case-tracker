@@ -5,6 +5,7 @@ import Loading from '../components/Loading.jsx';
 import ScreenshotField from '../components/ScreenshotField.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { categorizeUseCase } from '../lib/categorize.js';
 import { AI_TOOLS } from '../lib/constants.js';
 import { dataErrorMessage } from '../lib/errors.js';
 import { imagePath, removeImage, uploadImage } from '../lib/images.js';
@@ -128,6 +129,8 @@ export default function UseCaseForm() {
       setMessage('Use case not found. It may have been deleted.');
       setPending(false);
     } else {
+      // Not awaited: the AI service must never delay or block saving.
+      categorizeUseCase(data[0].id, title, problem);
       const problemWithImage = await saveImage(data[0].id);
       if (!problemWithImage) {
         navigate('/');

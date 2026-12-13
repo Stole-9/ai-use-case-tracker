@@ -20,8 +20,9 @@ export function uploadImage(path, file) {
     .upload(path, file, { upsert: true, contentType: file.type, cacheControl: '0' });
 }
 
+// A new nonce each time skips cached copies: a replaced image keeps its name.
 export function downloadImage(path) {
-  return supabase.storage.from(IMAGE_BUCKET).download(path);
+  return supabase.storage.from(IMAGE_BUCKET).download(path, { cacheNonce: String(Date.now()) });
 }
 
 export function removeImage(path) {

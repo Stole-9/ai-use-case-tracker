@@ -21,7 +21,7 @@ export default function MyUseCases() {
     // Filter by author: the database lets managers read every row.
     supabase
       .from('use_cases')
-      .select('id, title, ai_tool, hours_saved_per_week, status, manager_comment, image_path, departments(name)')
+      .select('id, title, ai_tool, hours_saved_per_week, status, manager_comment, image_path, category, departments(name)')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -110,6 +110,9 @@ export default function MyUseCases() {
                 <p className="flex flex-wrap gap-2">
                   <span className={chip}>{useCase.ai_tool}</span>
                   {useCase.departments && <span className={chip}>{useCase.departments.name}</span>}
+                  {useCase.category && (
+                    <span className={chip} title="Category">{useCase.category}</span>
+                  )}
                 </p>
                 <p className="text-3xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                   {useCase.hours_saved_per_week}

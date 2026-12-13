@@ -1,4 +1,4 @@
-import { AI_TOOLS, STATUSES } from './constants.js';
+import { AI_TOOLS, CATEGORIES, STATUSES } from './constants.js';
 
 const sum = (rows) => rows.reduce((total, row) => total + Number(row.hours_saved_per_week), 0);
 
@@ -20,6 +20,14 @@ export function summarize(useCases, departments) {
       status,
       count: useCases.filter((row) => row.status === status).length,
     })),
+    // All statuses. "Not categorized" appears only when some have no category.
+    categoryCounts: [
+      ...CATEGORIES.map((category) => ({
+        category,
+        count: useCases.filter((row) => row.category === category).length,
+      })),
+      { category: 'Not categorized', count: useCases.filter((row) => !row.category).length },
+    ].filter(({ category, count }) => category !== 'Not categorized' || count > 0),
     // All statuses. Ties keep the order of AI_TOOLS.
     toolCounts: AI_TOOLS.map((tool) => ({
       tool,

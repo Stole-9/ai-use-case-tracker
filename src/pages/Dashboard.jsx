@@ -56,7 +56,7 @@ export default function Dashboard() {
     // The database returns every row to managers only.
     supabase
       .from('use_cases')
-      .select('ai_tool, status, hours_saved_per_week, department_id')
+      .select('ai_tool, status, hours_saved_per_week, department_id, category')
       .then(({ data, error }) => {
         if (!active) return;
         setUseCases(data ?? []);
@@ -161,6 +161,19 @@ export default function Dashboard() {
               value: count,
               color: STATUS_COLORS[status],
               tooltip: `${status}: ${count} of ${stats.total} use cases`,
+            }))}
+          />
+        </Card>
+
+        <Card title="Use cases per category" note="Chosen by AI, all use cases" className="lg:col-span-3">
+          <BarChart
+            label="Use cases per category"
+            wideLabels
+            items={stats.categoryCounts.map(({ category, count }) => ({
+              label: category,
+              value: count,
+              color: category === 'Not categorized' ? OTHER_COLOR : DEPARTMENT_COLORS[0],
+              tooltip: `${category}: ${count} of ${stats.total} use cases`,
             }))}
           />
         </Card>
