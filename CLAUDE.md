@@ -168,6 +168,7 @@ Added by the stretch goals:
 ### Auth (`feature/auth`)
 - Sign up with email, password, full name and department (dropdown from `departments`)
 - Log in and log out. Session is kept with the Supabase client
+- The login page shows the email and password of a demo manager account, so the grader can test both roles (public on purpose; the grader signs up for their own employee account)
 - Protected routes. Manager-only routes check `profile.role` (UI convenience; the DB still enforces)
 
 ### Employee: Use cases (`feature/use-case-form`)

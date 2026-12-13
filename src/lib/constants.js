@@ -11,3 +11,6 @@ export const CATEGORIES = [
   'Automation',
   'Other',
 ];
+
+// Public on purpose: the login page shows it so the grader can test the manager role.
+export const DEMO_MANAGER = { email: 'manager@example.com', password: 'Test12345' };
