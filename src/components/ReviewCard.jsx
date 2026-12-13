@@ -4,6 +4,7 @@ import { dataErrorMessage } from '../lib/errors.js';
 import { supabase } from '../lib/supabase.js';
 import { alertBox, btnPrimary, card, chip, muted } from '../lib/ui.js';
 import { inputClass } from './AuthForm.jsx';
+import Screenshot from './Screenshot.jsx';
 import StatusBadge from './StatusBadge.jsx';
 
 export default function ReviewCard({ useCase, onSaved }) {
@@ -58,6 +59,11 @@ export default function ReviewCard({ useCase, onSaved }) {
         <span>{new Date(useCase.created_at).toLocaleDateString()}</span>
       </p>
       <p className="mt-2 whitespace-pre-wrap">{useCase.problem}</p>
+      {useCase.image_path && (
+        <div className="mt-3">
+          <Screenshot path={useCase.image_path} alt={`Screenshot for ${useCase.title}`} />
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="mt-4 flex flex-wrap items-end gap-3">
         <label className="block font-medium">
